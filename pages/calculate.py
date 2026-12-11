@@ -9,6 +9,7 @@ from utils import (
     get_weekday_profile,
     get_palette
 )
+from styles import style_chart
 
 
 # ==================================================
@@ -25,54 +26,7 @@ except Exception as e:
 
 
 # ==================================================
-# 2. CHART STYLING
-# ==================================================
-
-def style_chart(fig, height=340):
-
-    fig.update_layout(
-        template="none",
-        paper_bgcolor=colors["card"],
-        plot_bgcolor=colors["card"],
-        font=dict(
-            family="Arial",
-            size=12,
-            color=colors["text"]
-        ),
-        margin=dict(
-            l=20,
-            r=20,
-            t=25,
-            b=20
-        ),
-        height=height,
-        hoverlabel=dict(
-            bgcolor=colors["card"],
-            font_color=colors["text"],
-            bordercolor=colors["border"]
-        ),
-        xaxis=dict(
-            title_font=dict(color=colors["text"]),
-            tickfont=dict(color=colors["text"]),
-            showgrid=False,
-            showline=True,
-            linecolor=colors["border"]
-        ),
-        yaxis=dict(
-            title_font=dict(color=colors["text"]),
-            tickfont=dict(color=colors["text"]),
-            showgrid=True,
-            gridcolor=colors["border"],
-            zeroline=False,
-            rangemode="tozero"
-        )
-    )
-
-    return fig
-
-
-# ==================================================
-# 3. PAGE HEADER
+# 2. PAGE HEADER
 # ==================================================
 
 st.title("⚡ Daily Energy Calculator")
@@ -252,7 +206,7 @@ with right_col:
                 )
             )
 
-            fig = style_chart(fig, 580)
+            fig = style_chart(fig, colors, 580)
 
             fig.update_xaxes(
                 tickmode="linear",
@@ -315,7 +269,7 @@ with chart_left:
                 )
             )
 
-            hourly_fig = style_chart(hourly_fig, 320)
+            hourly_fig = style_chart(hourly_fig, colors, 320)
 
             hourly_fig.update_xaxes(
                 tickmode="linear",
@@ -368,7 +322,7 @@ with chart_right:
                 )
             )
 
-            weekday_fig = style_chart(weekday_fig, 320)
+            weekday_fig = style_chart(weekday_fig, colors, 320)
 
             st.plotly_chart(
                 weekday_fig,

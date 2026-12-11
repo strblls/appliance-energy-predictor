@@ -3,6 +3,8 @@ import streamlit as st
 import pandas as pd
 import joblib
 
+from styles import get_palette
+
 
 @st.cache_resource
 def load_model():
@@ -79,18 +81,3 @@ def get_weekday_profile(bundle):
 
     return pd.DataFrame(rows)
 
-
-def get_palette():
-    return st.session_state.get(
-        "palette",
-        {
-            "background": "#172B24",
-            "card": "#263D32",
-            "text": "#F5F1E6",
-            "muted": "#C5D0C5",
-            "accent": "#F2C94C",
-            "border": "#52665A",
-            "input": "#263D32",
-            "secondary": "#648767"
-        }
-    )
