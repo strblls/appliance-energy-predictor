@@ -81,3 +81,32 @@ def get_weekday_profile(bundle):
 
     return pd.DataFrame(rows)
 
+def generate_insights(results, weekday_data, selected_date):
+    col = "Estimated Consumption (Wh)"
+    avg = results[col].mean()
+    insights, tips = [], []
+
+    blocks = {"Night (00–05)": range(0, 6), "Morning (06–11)": range(6, 12),
+              "Afternoon (12–17)": range(12, 18), "Evening (18–23)": range(18, 24)}
+    totals = {k: results.loc[results["Hour Number"].isin(v), col].sum() for k, v in blocks.items()}
+    top = max(totals, key=totals.get)
+    insights.append(f"{top} has the highest estimated use ({totals[top] / sum(totals.values()):.0%} of the day).")
+
+    peak = results.loc[results[col].idxmax()]
+    insights.append(f"The peak at {peak['Hour']} is about {peak[col] / avg:.1f}× the daily average.")
+
+    day_name = selected_date.strftime("%A")
+    week_avg = weekday_data["Average Consumption (Wh)"].mean()
+    this_day = weekday_data.loc[weekday_data["Day"] == day_name, "Average Consumption (Wh)"].iloc[0]
+    diff = (this_day - week_avg) / week_avg
+    insights.append(f"Typical {day_name}s are {abs(diff):.0%} {'above' if diff > 0 else 'below'} the weekly average.")
+
+    low_hours = results.nsmallest(3, col)["Hour"].tolist()
+    tips.append(f"Shift flexible tasks (laundry, dishwasher, charging) toward {', '.join(low_hours)}.")
+    night_avg = results.loc[results["Hour Number"] < 6, col].mean()
+    if night_avg > 0.7 * avg:
+        tips.append("Overnight use stays close to the daily average. Check standby or always-on appliances.")
+    tips.append(f"Avoid stacking heavy appliances around {peak['Hour']}.")
+
+    return insights, tips
+

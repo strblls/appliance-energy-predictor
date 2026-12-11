@@ -1,3 +1,10 @@
+from utils import (
+    load_model,
+    predict_day,
+    get_weekday_profile,
+    generate_insights,
+    get_palette
+)
 
 import streamlit as st
 import pandas as pd
@@ -336,6 +343,34 @@ with chart_right:
                 f"Unable to display weekday comparison: {e}"
             )
 
+# ==================================================
+# 10.5 INSIGHTS & SUGGESTIONS
+# ==================================================
+
+if has_results and "weekday_data" in locals():
+
+    insights, tips = generate_insights(results, weekday_data, result_date)
+
+    with st.container(border=True):
+
+        st.subheader("💡 Insights & Suggestions")
+
+        insight_col, tip_col = st.columns(2, gap="medium")
+
+        with insight_col:
+            st.markdown("**What the forecast shows**")
+            for line in insights:
+                st.markdown(f"- {line}")
+
+        with tip_col:
+            st.markdown("**Suggestions**")
+            for line in tips:
+                st.markdown(f"- {line}")
+
+        st.caption(
+            "Based on the model's estimated pattern for a typical "
+            f"{result_date.strftime('%A')}, not measured consumption."
+        )
 
 # ==================================================
 # 11. DOWNLOAD FORECAST
