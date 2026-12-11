@@ -1,231 +1,128 @@
-
 import streamlit as st
 
 # --------------------------------------------------
 # PAGE HEADER
 # --------------------------------------------------
 
-st.title("About the Project")
+st.title("About the project")
 
 st.caption(
-    "Learn about the application, dataset, prediction process, "
-    "and machine learning model."
+    "The application, the dataset behind it, how estimates are "
+    "made, and how well the model performs."
 )
-
-st.divider()
 
 
 # --------------------------------------------------
 # PROJECT OVERVIEW
 # --------------------------------------------------
 
-with st.container(border=True):
+with st.container(border=True, key="card_overview"):
 
-    st.subheader("💡 Project Overview")
+    st.subheader("💡 Project overview")
 
     st.write(
         """
         **Watt's the Forecast?** is a machine learning-based
         application designed to generate estimated household
         appliance energy consumption profiles for an entire day.
-
-        The application uses historical consumption patterns,
-        environmental variables, and temporal factors to produce
-        hourly energy consumption estimates.
+        It uses historical consumption patterns, environmental
+        variables, and temporal factors to produce hourly
+        energy consumption estimates.
         """
     )
 
 
 # --------------------------------------------------
-# DATASET
+# HOW IT WORKS + MODEL (side by side, equal height)
 # --------------------------------------------------
 
-with st.container(border=True):
+method_col, model_col = st.columns(2, gap="medium")
 
-    st.subheader("📊 Dataset Information")
+with method_col:
 
-    st.write(
-        """
-        The project uses the **Appliances Energy Prediction Dataset**
-        from the UCI Machine Learning Repository.
-        """
-    )
+    with st.container(border=True, key="card_method", height="stretch"):
 
-    col1, col2, col3 = st.columns(3)
+        st.subheader("⚙️ How estimates are made")
 
-    col1.metric("Observations", "19,735")
-    col2.metric("Original Features", "29")
-    col3.metric("Sampling Interval", "10 minutes")
+        st.write(
+            """
+            The project follows a machine learning workflow of
+            data preparation, exploratory data analysis, feature
+            selection, model training, and evaluation. A
+            chronological 80/20 training and testing split was
+            used to preserve the time order of the observations.
+            """
+        )
 
-    st.markdown("**Dataset details**")
-
-    st.markdown(
-        """
-        - **Collection period:** January 11 to May 27, 2016
-        - **Location:** A residential house in Belgium
-        - **Target variable:** `Appliances` (Wh)
-        - **Environmental variables:** Indoor and outdoor
-          temperature and humidity, atmospheric pressure,
-          wind speed, and visibility.
-        - **Temporal variables:** Hour of the day and day of the week.
-        """
-    )
-
-    st.link_button(
-        "Visit UCI Machine Learning Repository",
-        "https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction"
-    )
-
-
-# --------------------------------------------------
-# PREDICTION METHODOLOGY
-# --------------------------------------------------
-
-with st.container(border=True):
-
-    st.subheader("⚙️ Prediction Methodology")
-
-    st.write(
-        """
-        The project follows a machine learning workflow involving
-        data preparation, exploratory data analysis, feature
-        selection, model training, and evaluation.
-
-        A chronological 80/20 training and testing split was used
-        to preserve the time order of the observations.
-        """
-    )
-
-    st.markdown("**How the application generates estimates**")
-
-    steps_col1, steps_col2 = st.columns(2)
-
-    with steps_col1:
+        st.markdown("#### From date to forecast")
 
         st.markdown(
             """
-            **01 — Date Selection**
-
-            The user selects a date for the forecast.
-
-            **02 — Weekday Identification**
-
-            The application identifies the selected date's weekday.
-
-            **03 — Historical Profile**
-
-            The corresponding hourly historical profile is retrieved.
+            1. **Date selection:** the user selects a date for the forecast.
+            2. **Weekday identification:** the application identifies the selected date's weekday.
+            3. **Historical profile:** the matching hourly historical profile is retrieved.
+            4. **Model prediction:** the trained Linear Regression model estimates each hour.
+            5. **Results:** the 24-hour profile is shown through charts, metrics, and a downloadable file.
             """
         )
 
-    with steps_col2:
+with model_col:
+
+    with st.container(border=True, key="card_model", height="stretch"):
+
+        st.subheader("🤖 Model: Linear Regression")
+
+        st.write(
+            """
+            Linear Regression was selected as the final model after
+            evaluating and comparing several tested approaches. A
+            nonnegative adjustment prevents negative estimated
+            consumption values.
+            """
+        )
+
+        st.markdown("#### Configuration")
 
         st.markdown(
             """
-            **04 — Model Prediction**
-
-            The trained Linear Regression model generates
-            an estimate for each hour.
-
-            **05 — Results Presentation**
-
-            The application displays the 24-hour profile
-            through charts, metrics, and downloadable results.
+            - **Selected predictors:** 26
+            - **Training/testing split:** 80/20
+            - **Split method:** chronological, to preserve time order
+            - **Prediction adjustment:** clip negative values to zero
             """
         )
 
 
 # --------------------------------------------------
-# MACHINE LEARNING MODEL
+# MODEL PERFORMANCE (full width)
 # --------------------------------------------------
 
-with st.container(border=True):
+with st.container(border=True, key="card_performance"):
 
-    st.subheader("🤖 Machine Learning Model")
+    st.subheader("📈 Performance on the test set")
 
-    st.markdown("### Linear Regression")
+    score_col, explain_col = st.columns([1, 1.2], gap="large")
 
-    st.write(
-        """
-        Linear Regression was selected as the final model after
-        evaluating and comparing several tested approaches.
+    with score_col:
 
-        The final prediction process applies a nonnegative
-        adjustment to prevent negative estimated consumption values.
-        """
-    )
+        m1, m2, m3 = st.columns(3)
 
-    st.markdown("**Model configuration**")
+        m1.metric("MAE (Wh)", "51.09", help="Mean Absolute Error", height="stretch")
+        m2.metric("RMSE (Wh)", "85.91", help="Root Mean Squared Error", height="stretch")
+        m3.metric("R²", "0.1094", help="Coefficient of Determination", height="stretch")
 
-    config_col1, config_col2 = st.columns(2)
+    with explain_col:
 
-    config_col1.markdown(
-        """
-        - **Selected predictors:** 26
-        - **Training/testing split:** 80/20
-        """
-    )
-
-    config_col2.markdown(
-        """
-        - **Split method:** Chronological
-        - **Prediction adjustment:** Clip negative values to zero
-        """
-    )
-
-
-# --------------------------------------------------
-# MODEL PERFORMANCE
-# --------------------------------------------------
-
-with st.container(border=True):
-
-    st.subheader("📈 Model Performance")
-
-    st.write(
-        """
-        The final model was evaluated using the chronological
-        test set and three regression evaluation metrics.
-        """
-    )
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        st.metric(
-            "MAE",
-            "51.09 Wh",
-            help="Mean Absolute Error"
+        st.markdown(
+            """
+            - **MAE:** on average, estimates were about 51.09 Wh
+              away from actual consumption.
+            - **RMSE:** weighting larger errors more heavily gives
+              an error of about 85.91 Wh.
+            - **R²:** the model explained about 10.94% of the
+              variation in appliance energy consumption.
+            """
         )
-
-    with col2:
-        st.metric(
-            "RMSE",
-            "85.91 Wh",
-            help="Root Mean Squared Error"
-        )
-
-    with col3:
-        st.metric(
-            "R²",
-            "0.1094",
-            help="Coefficient of Determination"
-        )
-
-    st.divider()
-
-    st.markdown("**Interpretation**")
-
-    st.markdown(
-        """
-        - **MAE:** The average absolute difference between actual
-          and predicted consumption was approximately 51.09 Wh.
-        - **RMSE:** Larger prediction errors receive greater weight,
-          resulting in an error of approximately 85.91 Wh.
-        - **R²:** The model explained approximately 10.94% of the
-          variation in appliance energy consumption in the test set.
-        """
-    )
 
     st.info(
         "The model has modest predictive performance. "
@@ -234,43 +131,83 @@ with st.container(border=True):
 
 
 # --------------------------------------------------
-# PROJECT LIMITATIONS
+# DATASET + LIMITATIONS (side by side)
 # --------------------------------------------------
 
-with st.container(border=True):
+data_col, limits_col = st.columns(2, gap="medium")
 
-    st.subheader("⚠️ Project Limitations")
+with data_col:
 
-    st.write(
-        """
-        The generated values are estimates and should not be treated
-        as exact measurements or guaranteed future consumption.
-        """
-    )
+    with st.container(border=True, key="card_dataset", height="stretch"):
 
-    st.markdown(
-        """
-        - **Limited dataset coverage:** The dataset represents
-          only one residential house.
-        - **Limited collection period:** The observations cover
-          a relatively short period.
-        - **Predictive performance:** The model explains only
-          a modest proportion of the variation in the test set.
-        - **Historical inputs:** Predictions use historical hourly
-          and weekday profiles instead of actual future weather
-          or sensor measurements.
-        - **Aggregate consumption:** The target represents total
-          appliance energy consumption, not individual appliance use.
-        """
-    )
+        st.subheader("📊 Dataset")
+
+        st.write(
+            """
+            The project uses the **Appliances Energy Prediction Dataset**
+            from the UCI Machine Learning Repository.
+            """
+        )
+
+        d1, d2, d3 = st.columns(3)
+
+        d1.metric("Observations", "19,735")
+        d2.metric("Original features", "29")
+        d3.metric("Sampling interval", "10 min")
+
+        st.markdown(
+            """
+            - **Collection period:** January 11 to May 27, 2016
+            - **Location:** a residential house in Belgium
+            - **Target variable:** `Appliances` (Wh)
+            - **Environmental variables:** indoor and outdoor
+              temperature and humidity, atmospheric pressure,
+              wind speed, and visibility
+            - **Temporal variables:** hour of the day and day of the week
+            """
+        )
+
+        st.link_button(
+            "View the dataset on UCI",
+            "https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction"
+        )
+
+with limits_col:
+
+    with st.container(border=True, key="card_limits", height="stretch"):
+
+        st.subheader("⚠️ Limitations")
+
+        st.write(
+            """
+            The generated values are estimates and should not be treated
+            as exact measurements or guaranteed future consumption.
+            """
+        )
+
+        st.markdown(
+            """
+            - **Limited dataset coverage:** the dataset represents
+              only one residential house.
+            - **Limited collection period:** the observations cover
+              a relatively short period.
+            - **Predictive performance:** the model explains only
+              a modest proportion of the variation in the test set.
+            - **Historical inputs:** predictions use historical hourly
+              and weekday profiles instead of actual future weather
+              or sensor measurements.
+            - **Aggregate consumption:** the target represents total
+              appliance energy consumption, not individual appliance use.
+            """
+        )
 
 
 # --------------------------------------------------
 # FOOTER
 # --------------------------------------------------
 
-st.divider()
-
-st.caption(
-    "Watt's the Forecast? | Predicting energy, one hour at a time. ⚡"
+st.markdown(
+    "<p class='page-note'>Watt's the Forecast? · "
+    "Predicting energy, one hour at a time. ⚡</p>",
+    unsafe_allow_html=True
 )

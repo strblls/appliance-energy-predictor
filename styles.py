@@ -1,7 +1,6 @@
 import streamlit as st
 
 
-
 def get_palette(theme=None):
     """Return the application's centralized theme colors."""
     if theme is None:
@@ -12,8 +11,9 @@ def get_palette(theme=None):
             "background": "#F5F1E6",
             "card": "#E6ECDD",
             "text": "#263D32",
-            "muted": "#68776B",
+            "muted": "#5C6B5F",
             "accent": "#648767",
+            "on_accent": "#FFFFFF",
             "border": "#C8D4C4",
             "input": "#EEF2E8",
             "secondary": "#648767",
@@ -29,8 +29,9 @@ def get_palette(theme=None):
         "text": "#F5F1E6",
         "muted": "#C5D0C5",
         "accent": "#F2C94C",
+        "on_accent": "#172B24",
         "border": "#52665A",
-        "input": "#263D32",
+        "input": "#1E342B",
         "secondary": "#648767",
         "chart": "#263D32",
         "pill_background": "#314B3D",
@@ -39,344 +40,359 @@ def get_palette(theme=None):
     }
 
 
-
 def apply_global_styles():
     """Apply all shared application CSS in one place."""
-    colors = get_palette()
-    css_values = {
-        "BG": colors["background"],
-        "CARD": colors["card"],
-        "TEXT": colors["text"],
-        "MUTED": colors["muted"],
-        "ACCENT": colors["accent"],
-        "BORDER": colors["border"],
-        "INPUT": colors["input"],
-        "SECONDARY": colors["secondary"],
-        "CHART_BG": colors["chart"],
-        "PILL_BG": colors["pill_background"],
-        "PILL_TEXT": colors["pill_text"],
-        "PILL_BORDER": colors["pill_border"],
-    }
-    BG = css_values["BG"]
-    CARD = css_values["CARD"]
-    TEXT = css_values["TEXT"]
-    MUTED = css_values["MUTED"]
-    ACCENT = css_values["ACCENT"]
-    BORDER = css_values["BORDER"]
-    INPUT = css_values["INPUT"]
-    SECONDARY = css_values["SECONDARY"]
-    CHART_BG = css_values["CHART_BG"]
-    PILL_BG = css_values["PILL_BG"]
-    PILL_TEXT = css_values["PILL_TEXT"]
-    PILL_BORDER = css_values["PILL_BORDER"]
+    c = get_palette()
+
+    BG = c["background"]
+    CARD = c["card"]
+    TEXT = c["text"]
+    MUTED = c["muted"]
+    ACCENT = c["accent"]
+    ON_ACCENT = c["on_accent"]
+    BORDER = c["border"]
+    INPUT = c["input"]
+    SECONDARY = c["secondary"]
+    PILL_BG = c["pill_background"]
+    PILL_TEXT = c["pill_text"]
+    PILL_BORDER = c["pill_border"]
 
     st.markdown(f"""
     <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&display=swap');
+
+    /* ==========================================
+       TOKENS
+       Cards are any st.container(border=True, key="card_...").
+       Streamlit adds the class .st-key-<key>, which is stable
+       across versions (unlike internal wrapper test ids).
+    ========================================== */
+
+    :root {{
+        --radius-card: 14px;
+        --radius-control: 10px;
+        --display: 'Barlow', 'Source Sans Pro', 'Source Sans 3', sans-serif;
+    }}
+
 
     /* ==========================================
        MAIN APPLICATION
     ========================================== */
 
     .stApp,
-    [data-testid="stAppViewContainer"] {{
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {{
         background-color: {BG};
         color: {TEXT};
     }}
 
-    /* Hide Streamlit's automatic sidebar and page navigation completely. */
+    /* Streamlit's own header sat on top of the nav bar and could
+       cover the theme toggle; the app has its own navigation. */
+    [data-testid="stHeader"],
+    [data-testid="stDecoration"],
     [data-testid="stSidebar"],
     [data-testid="stSidebarNav"],
     [data-testid="stSidebarCollapsedControl"],
     [data-testid="collapsedControl"] {{
         display: none !important;
-        width: 0 !important;
-        min-width: 0 !important;
     }}
 
-    [data-testid="stAppViewContainer"] > .main {{
-        margin-left: 0 !important;
+    .block-container,
+    [data-testid="stMainBlockContainer"] {{
+        max-width: 1280px !important;
+        padding: 0 1.5rem 2.5rem 1.5rem !important;
+        margin: 0 auto;
     }}
 
-    [data-testid="stHeader"] {{
-        background: transparent;
-    }}
-
-    [data-testid="stDecoration"] {{
-        display: none;
-    }}
+    [data-testid="stVerticalBlock"] {{ gap: 0.75rem; }}
+    [data-testid="stHorizontalBlock"] {{ gap: 1rem !important; }}
 
 
     /* ==========================================
-       COMPACT DASHBOARD SPACING
+       TYPOGRAPHY
     ========================================== */
 
-    .block-container {{
-        max-width: 100% !important;
-        width: 100% !important;
-        padding: 0.7rem 1.1rem 1.2rem 1.1rem !important;
-    }}
-
-    [data-testid="stVerticalBlock"] {{
-        gap: 0.55rem;
-    }}
-
-    [data-testid="stHorizontalBlock"] {{
-        gap: 0.8rem !important;
+    h1, h2, h3, h4 {{
+        font-family: var(--display) !important;
+        color: {TEXT} !important;
+        letter-spacing: -0.01em;
     }}
 
     h1 {{
-        margin-top: 0.2rem !important;
-        margin-bottom: 0.35rem !important;
-        color: {TEXT} !important;
+        font-size: 2.1rem !important;
+        font-weight: 800 !important;
+        margin: 0.25rem 0 0.1rem 0 !important;
+        padding: 0 !important;
     }}
 
-    h2, h3, h4, h5, h6 {{
-        margin-top: 0.3rem !important;
-        margin-bottom: 0.4rem !important;
-        color: {TEXT} !important;
+    h2, h3 {{
+        font-size: 1.2rem !important;
+        font-weight: 700 !important;
+        margin: 0 0 0.35rem 0 !important;
+        padding: 0 !important;
     }}
 
-    p, li, label {{
-        color: {TEXT};
+    h4 {{
+        font-size: 1rem !important;
+        font-weight: 700 !important;
+        margin: 0.25rem 0 0.25rem 0 !important;
+        padding: 0 !important;
+    }}
+
+    /* Hide the anchor-link icons Streamlit adds beside headings. */
+    [data-testid="stHeaderActionElements"] {{ display: none !important; }}
+
+    p, li, label {{ color: {TEXT}; }}
+
+    p, li {{ line-height: 1.6; }}
+
+    [data-testid="stCaptionContainer"] p {{
+        color: {MUTED} !important;
     }}
 
     hr {{
         border-color: {BORDER} !important;
-        margin-top: 0.55rem !important;
-        margin-bottom: 0.75rem !important;
+        margin: 0.75rem 0 1rem 0 !important;
+    }}
+
+    code {{
+        background-color: {PILL_BG} !important;
+        color: {TEXT} !important;
     }}
 
 
     /* ==========================================
-       BRAND
+       TOP NAVIGATION
     ========================================== */
+
+    .st-key-topnav {{
+        border-bottom: 1px solid {BORDER};
+        padding: 0.6rem 0;
+        margin-bottom: 1.25rem;
+    }}
 
     .brand {{
-        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: var(--display);
+        font-size: 1.3rem;
         font-weight: 800;
-        color: {ACCENT};
+        color: {TEXT};
         white-space: nowrap;
-        padding-top: 7px;
     }}
 
+    .brand-bolt {{ color: {ACCENT}; }}
 
-    /* ==========================================
-       NAVIGATION BUTTONS
-    ========================================== */
-
-    .nav-button .stButton > button {{
-        width: 100%;
-        min-height: 38px;
+    [class*="st-key-nav_"] .stButton button {{
         background-color: transparent !important;
         color: {TEXT} !important;
         border: 1px solid transparent !important;
-        border-radius: 9px !important;
+        border-radius: var(--radius-control) !important;
+        min-height: 38px;
         font-weight: 600;
         white-space: nowrap;
     }}
 
-    .nav-button .stButton > button:hover {{
+    [class*="st-key-nav_"] .stButton button:hover {{
         background-color: {CARD} !important;
-        border-color: {BORDER} !important;
         color: {ACCENT} !important;
     }}
 
-    .nav-button .stButton > button:focus {{
-        outline: none !important;
-        box-shadow: none !important;
+    .st-key-theme_toggle {{
+        display: flex;
+        justify-content: flex-end;
     }}
 
-    /* Theme toggle */
-
-    .theme-button .stButton > button {{
+    .st-key-theme_toggle .stButton button {{
         width: 40px;
         min-width: 40px;
         min-height: 38px;
-        padding: 0;
+        padding: 0 !important;
         background-color: {CARD} !important;
-        color: {TEXT} !important;
         border: 1px solid {BORDER} !important;
-        border-radius: 9px !important;
+        border-radius: var(--radius-control) !important;
         font-size: 17px;
     }}
 
 
     /* ==========================================
-       CARDS AND CONTAINERS
+       CARDS
     ========================================== */
 
-    [data-testid="stVerticalBlockBorderWrapper"] {{
+    [class*="st-key-card"] {{
         background-color: {CARD} !important;
         border: 1px solid {BORDER} !important;
-        border-radius: 12px !important;
+        border-radius: var(--radius-card) !important;
+        padding: 1.1rem 1.2rem !important;
     }}
 
-    [data-testid="stVerticalBlockBorderWrapper"] > div {{
-        background-color: transparent;
+    /* Cards and metrics sharing a row stretch to the same height
+       (paired with height="stretch" in the page code). */
+    [data-testid="stHorizontalBlock"] {{
+        align-items: stretch;
+    }}
+
+    /* Hero card on the Calculate page gets more presence. */
+    .st-key-card_main_chart {{
+        border-top: 3px solid {ACCENT} !important;
     }}
 
 
     /* ==========================================
-       GENERAL BUTTONS
+       BUTTONS
     ========================================== */
 
-    .stButton > button {{
+    .stButton button {{
         background-color: {CARD} !important;
         color: {TEXT} !important;
         border: 1px solid {BORDER} !important;
-        border-radius: 9px !important;
-        min-height: 38px;
+        border-radius: var(--radius-control) !important;
+        min-height: 40px;
         font-weight: 600;
-        transition: all 0.2s ease;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }}
 
-    .stButton > button:hover {{
+    .stButton button:hover {{
         border-color: {ACCENT} !important;
         color: {ACCENT} !important;
     }}
 
-    .stButton > button[kind="primary"] {{
-        background-color: {SECONDARY} !important;
-        color: #FFFFFF !important;
-        border: none !important;
-    }}
-
-    .stButton > button[kind="primary"]:hover {{
-        background-color: {ACCENT} !important;
-        color: #263D32 !important;
-    }}
-
-
-    /* ==========================================
-       DOWNLOAD BUTTON
-    ========================================== */
-
+    .stButton [data-testid="stBaseButton-primary"],
     [data-testid="stDownloadButton"] button {{
         background-color: {SECONDARY} !important;
         color: #FFFFFF !important;
-        border: none !important;
-        border-radius: 9px !important;
-        font-weight: 600;
+        border: 1px solid {SECONDARY} !important;
+        border-radius: var(--radius-control) !important;
+        font-weight: 700 !important;
     }}
 
-    [data-testid="stDownloadButton"] button:hover {{
+    .stButton [data-testid="stBaseButton-primary"]:hover,
+    [data-testid="stDownloadButton"] button:not(:disabled):hover {{
         background-color: {ACCENT} !important;
-        color: #263D32 !important;
+        border-color: {ACCENT} !important;
+        color: {ON_ACCENT} !important;
+    }}
+
+    [data-testid="stBaseButton-primary"] *,
+    [data-testid="stDownloadButton"] button * {{
+        color: inherit !important;
+    }}
+
+    [data-testid="stDownloadButton"] button:disabled {{
+        background-color: transparent !important;
+        border: 1px dashed {BORDER} !important;
+        color: {MUTED} !important;
+        cursor: not-allowed;
+    }}
+
+    /* Visible keyboard focus everywhere. */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {{
+        outline: 2px solid {ACCENT} !important;
+        outline-offset: 2px !important;
+        box-shadow: none !important;
     }}
 
 
     /* ==========================================
-       INPUT FIELDS
+       INPUTS AND DATE PICKER
     ========================================== */
 
-    [data-baseweb="input"] {{
+    [data-baseweb="input"],
+    [data-baseweb="base-input"],
+    [data-baseweb="select"] > div {{
         background-color: {INPUT} !important;
         border-color: {BORDER} !important;
         border-radius: 8px !important;
     }}
 
-    [data-baseweb="select"] {{
-        background-color: {INPUT} !important;
+    input {{ color: {TEXT} !important; }}
+
+    [data-testid="stWidgetLabel"] p {{
+        color: {TEXT} !important;
+        font-weight: 600;
     }}
 
-    input {{
+    [data-baseweb="popover"] [data-baseweb="calendar"],
+    [data-baseweb="popover"] [data-baseweb="calendar"] > div,
+    [data-baseweb="popover"] [data-baseweb="calendar"] div[role="grid"] {{
+        background-color: {CARD} !important;
         color: {TEXT} !important;
     }}
 
-    [data-testid="stDateInput"] label {{
+    [data-baseweb="calendar"] [role="gridcell"] div {{
         color: {TEXT} !important;
+    }}
+
+    [data-baseweb="calendar"] [aria-selected="true"] div {{
+        background-color: {ACCENT} !important;
+        color: {ON_ACCENT} !important;
     }}
 
 
     /* ==========================================
-       METRIC CARDS
+       METRICS (read like a meter display)
     ========================================== */
 
     [data-testid="stMetric"] {{
-        background-color: {CARD} !important;
-        border: 1px solid {BORDER} !important;
-        border-radius: 12px !important;
-        padding: 13px !important;
+        background-color: {CARD};
+        border: 1px solid {BORDER};
+        border-radius: var(--radius-card);
+        padding: 0.9rem 1rem;
     }}
 
-    [data-testid="stMetricLabel"],
+    /* Inside a card, metrics become flat tiles instead of a card-in-a-card. */
+    [class*="st-key-card"] [data-testid="stMetric"] {{
+        background-color: {PILL_BG};
+        border: none;
+        padding: 0.75rem 0.85rem;
+    }}
+
+    [class*="st-key-card"] [data-testid="stMetricValue"] {{
+        font-size: 1.6rem !important;
+    }}
+
+    [data-testid="stMetricLabel"] p {{
+        color: {MUTED} !important;
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+    }}
+
     [data-testid="stMetricValue"] {{
+        font-family: var(--display);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
         color: {TEXT} !important;
     }}
 
-    [data-testid="stMetricDelta"] {{
-        color: {ACCENT} !important;
+    [data-testid="stMetricDelta"],
+    [data-testid="stMetricDelta"] * {{
+        color: {MUTED} !important;
     }}
+
+    [data-testid="stMetricDelta"] svg {{ display: none; }}
 
 
     /* ==========================================
        BADGES AND PILLS (THEME-AWARE)
     ========================================== */
 
-    /* Streamlit badges */
     [data-testid="stBadge"],
-    [data-testid="stBadge"] span,
-    [data-testid="stBadge"] p,
-    [data-testid="stBadge"] div {{
-        background-color: {PILL_BG} !important;
-        color: {PILL_TEXT} !important;
-        border-color: {PILL_BORDER} !important;
-    }}
-
-    /* Streamlit pills and selectable chips */
-    [data-testid="stPills"] button,
-    [data-testid="stPills"] button span,
-    [data-testid="stPills"] label,
-    [data-testid="stPills"] [role="radio"],
-    [data-testid="stPills"] [role="radio"] span,
-    [data-baseweb="tag"],
-    [data-baseweb="tag"] span,
-    [data-baseweb="tag"] div {{
-        background-color: {PILL_BG} !important;
-        color: {PILL_TEXT} !important;
-        border-color: {PILL_BORDER} !important;
-        opacity: 1 !important;
-    }}
-
-    [data-testid="stPills"] button,
-    [data-testid="stPills"] [role="radio"],
-    [data-baseweb="tag"] {{
-        border: 1px solid {PILL_BORDER} !important;
-        border-radius: 999px !important;
-    }}
-
-    /* Keep text and icons readable inside every badge/chip state. */
     [data-testid="stBadge"] *,
-    [data-testid="stPills"] *,
+    [data-baseweb="tag"],
     [data-baseweb="tag"] * {{
+        background-color: {PILL_BG} !important;
         color: {PILL_TEXT} !important;
+        border-color: {PILL_BORDER} !important;
         opacity: 1 !important;
     }}
 
-    [data-testid="stPills"] button:hover {{
-        border-color: {ACCENT} !important;
-        color: {TEXT} !important;
-    }}
-
-    [data-testid="stPills"] button[aria-pressed="true"] {{
-        background-color: {SECONDARY} !important;
-        color: #FFFFFF !important;
-        border-color: {SECONDARY} !important;
-    }}
-
-    [data-testid="stPills"] button[aria-pressed="true"] * {{
-        color: #FFFFFF !important;
-    }}
-
-    /* Custom HTML badges and pills used by individual pages */
     .badge, .pill, .status-badge, .status-pill {{
         background-color: {PILL_BG} !important;
         color: {PILL_TEXT} !important;
         border: 1px solid {PILL_BORDER} !important;
-    }}
-
-    .badge *, .pill *, .status-badge *, .status-pill * {{
-        color: {PILL_TEXT} !important;
     }}
 
 
@@ -384,55 +400,16 @@ def apply_global_styles():
        ALERTS
     ========================================== */
 
-    [data-testid="stAlert"] {{
-        background-color: {CARD} !important;
-        border: 1px solid {BORDER} !important;
-        border-radius: 10px !important;
+    [data-testid="stAlert"] > div {{
+        background-color: {PILL_BG} !important;
+        border: 1px solid {PILL_BORDER} !important;
+        border-radius: var(--radius-control) !important;
     }}
 
-    [data-testid="stAlert"] p {{
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] svg {{
         color: {TEXT} !important;
-    }}
-
-
-    /* ==========================================
-       DATA TABLES
-    ========================================== */
-
-    [data-testid="stDataFrame"] {{
-        border: 1px solid {BORDER};
-        border-radius: 10px;
-        overflow: hidden;
-    }}
-
-
-    /* ==========================================
-       CAPTIONS
-    ========================================== */
-
-    [data-testid="stCaptionContainer"] p {{
-        color: {MUTED} !important;
-    }}
-
-
-    /* ==========================================
-       RESPONSIVE LAYOUT
-    ========================================== */
-
-    @media (max-width: 768px) {{
-
-        .block-container {{
-            padding: 0.6rem 0.7rem 1rem 0.7rem !important;
-        }}
-
-        [data-testid="stHorizontalBlock"] {{
-            gap: 0.5rem !important;
-        }}
-
-        .brand {{
-            font-size: 0.95rem;
-        }}
-
+        fill: {TEXT} !important;
     }}
 
 
@@ -454,72 +431,142 @@ def apply_global_styles():
         color: {ACCENT} !important;
     }}
 
-    [data-testid="stLinkButton"] a * {{
-        color: inherit !important;
+    [data-testid="stLinkButton"] a * {{ color: inherit !important; }}
+
+
+    /* ==========================================
+       CALCULATE PAGE
+    ========================================== */
+
+    .insight-list {{
+        margin: 0;
+        padding-left: 1.1rem;
     }}
+
+    .insight-list li {{
+        margin-bottom: 0.45rem;
+    }}
+
+    .insight-list li::marker {{
+        color: {ACCENT};
+    }}
+
+    .page-note {{
+        color: {MUTED};
+        font-size: 0.85rem;
+        border-top: 1px solid {BORDER};
+        padding-top: 0.75rem;
+        margin-top: 0.5rem;
+    }}
+
 
     /* ==========================================
        HOME PAGE
     ========================================== */
 
     .home-hero {{
-        min-height: 68vh;
+        min-height: 52vh;
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        justify-content: flex-end;
         align-items: center;
         text-align: center;
-        padding: 35px 20px;
-        color: {TEXT};
+        padding: 2rem 1rem 1.5rem 1rem;
     }}
 
     .home-icon {{
-        font-size: 3.5rem;
-        margin-bottom: 12px;
+        font-size: 3.25rem;
+        line-height: 1;
+        margin-bottom: 1rem;
     }}
 
     .home-title {{
-        font-size: clamp(2rem, 5vw, 3.5rem);
-        font-weight: 800;
-        margin: 0 0 12px 0;
-        color: {TEXT};
+        font-family: var(--display);
+        font-size: clamp(2.4rem, 6vw, 4.25rem) !important;
+        font-weight: 800 !important;
+        line-height: 1.05;
+        margin: 0 0 1rem 0 !important;
+        color: {TEXT} !important;
     }}
 
     .home-description {{
-        font-size: 1.1rem;
-        max-width: 720px;
-        line-height: 1.8;
-        opacity: 0.85;
-        color: {TEXT};
+        font-size: 1.15rem;
+        max-width: 34rem;
+        line-height: 1.7;
+        color: {MUTED};
+        margin: 0;
     }}
 
-    .home-divider {{
-        width: 90px;
-        height: 3px;
-        background: {SECONDARY};
-        border-radius: 5px;
-        margin: 28px 0;
+    .home-footer {{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 1.25rem 1rem 0 1rem;
     }}
 
     .home-tagline {{
-        font-size: 1rem;
         font-weight: 600;
-        letter-spacing: 0.5px;
-        opacity: 0.8;
         color: {TEXT};
+        margin: 0;
     }}
 
     .home-disclaimer {{
-        font-size: 0.78rem;
-        max-width: 650px;
-        margin-top: 45px;
-        opacity: 0.65;
+        font-size: 0.8rem;
+        max-width: 36rem;
+        margin-top: 2.5rem;
         color: {MUTED};
+    }}
+
+    .st-key-home_cta .stButton button {{
+        min-height: 48px;
+        font-size: 1.05rem;
+    }}
+
+
+    /* ==========================================
+       RESPONSIVE LAYOUT
+    ========================================== */
+
+    @media (max-width: 768px) {{
+
+        .block-container,
+        [data-testid="stMainBlockContainer"] {{
+            padding: 0 0.8rem 1.5rem 0.8rem !important;
+        }}
+
+        /* Keep the nav on one row instead of stacking five rows. */
+        .st-key-topnav [data-testid="stHorizontalBlock"] {{
+            flex-wrap: nowrap !important;
+            gap: 0.25rem !important;
+        }}
+
+        .st-key-topnav [data-testid="stColumn"] {{
+            min-width: 0 !important;
+            width: auto !important;
+            flex: 1 1 auto !important;
+        }}
+
+        .brand-name {{ display: none; }}
+
+        [class*="st-key-nav_"] button {{
+            padding: 0 0.4rem !important;
+            font-size: 0.9rem;
+        }}
+
+        h1 {{ font-size: 1.6rem !important; }}
+
+        [class*="st-key-card"] {{
+            padding: 0.9rem !important;
+        }}
+    }}
+
+    @media (prefers-reduced-motion: reduce) {{
+        * {{ transition: none !important; }}
     }}
 
     </style>
     """, unsafe_allow_html=True)
-
 
 
 def style_chart(fig, colors=None, height=340):
@@ -529,28 +576,34 @@ def style_chart(fig, colors=None, height=340):
 
     fig.update_layout(
         template="none",
-        paper_bgcolor=colors["card"],
-        plot_bgcolor=colors["card"],
-        font=dict(family="Arial", size=12, color=colors["text"]),
-        margin=dict(l=20, r=20, t=25, b=20),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(
+            family="Source Sans Pro, Source Sans 3, sans-serif",
+            size=13,
+            color=colors["text"],
+        ),
+        margin=dict(l=10, r=10, t=10, b=10),
         height=height,
+        showlegend=False,
         hoverlabel=dict(
             bgcolor=colors["card"],
             font_color=colors["text"],
             bordercolor=colors["border"],
         ),
         xaxis=dict(
-            title_font=dict(color=colors["text"]),
-            tickfont=dict(color=colors["text"]),
+            title_font=dict(color=colors["muted"]),
+            tickfont=dict(color=colors["muted"]),
             showgrid=False,
             showline=True,
             linecolor=colors["border"],
         ),
         yaxis=dict(
-            title_font=dict(color=colors["text"]),
-            tickfont=dict(color=colors["text"]),
+            title_font=dict(color=colors["muted"]),
+            tickfont=dict(color=colors["muted"]),
             showgrid=True,
             gridcolor=colors["border"],
+            griddash="dot",
             zeroline=False,
             rangemode="tozero",
         ),

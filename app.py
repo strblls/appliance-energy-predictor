@@ -44,41 +44,55 @@ page = st.navigation(
 # ==================================================
 # 4. HORIZONTAL NAVIGATION BAR
 # ==================================================
+# Buttons are styled through the classes Streamlit adds for each key
+# (.st-key-nav_home, etc.), so no wrapper <div> tags are needed.
 
-nav = st.columns([2.8, 1, 1, 1, 0.45])
+NAV_ITEMS = [
+    ("nav_home", "Home", home_page),
+    ("nav_calculate", "Calculate", calculate_page),
+    ("nav_about", "About", about_page),
+]
 
-a = nav[0]
-with a:
-    st.markdown("<div class='brand'>⚡ Watt's the Forecast?</div>", unsafe_allow_html=True)
+# Highlight the page the user is currently on.
+active_key = next(
+    (key for key, label, target in NAV_ITEMS if target.title == page.title),
+    None,
+)
+if active_key:
+    st.markdown(
+        f"""<style>
+        .st-key-{active_key} .stButton button {{
+            color: {colors["accent"]} !important;
+            border-color: {colors["border"]} !important;
+            background-color: {colors["card"]} !important;
+        }}
+        </style>""",
+        unsafe_allow_html=True,
+    )
 
-with nav[1]:
-    st.markdown('<div class="nav-button">', unsafe_allow_html=True)
-    if st.button("🏠  Home", key="nav_home", use_container_width=True):
-        st.switch_page(home_page)
-    st.markdown("</div>", unsafe_allow_html=True)
+with st.container(key="topnav"):
 
-with nav[2]:
-    st.markdown('<div class="nav-button">', unsafe_allow_html=True)
-    if st.button("⚡  Calculate", key="nav_calculate", use_container_width=True):
-        st.switch_page(calculate_page)
-    st.markdown("</div>", unsafe_allow_html=True)
+    nav = st.columns([3, 1, 1, 1, 0.5], vertical_alignment="center")
 
-with nav[3]:
-    st.markdown('<div class="nav-button">', unsafe_allow_html=True)
-    if st.button("ℹ️  About", key="nav_about", use_container_width=True):
-        st.switch_page(about_page)
-    st.markdown("</div>", unsafe_allow_html=True)
+    with nav[0]:
+        st.markdown(
+            "<div class='brand'><span class='brand-bolt'>⚡</span>"
+            "<span class='brand-name'>Watt's the Forecast?</span></div>",
+            unsafe_allow_html=True,
+        )
 
-with nav[4]:
-    st.markdown('<div class="theme-button">', unsafe_allow_html=True)
-    if st.button(
-        "☀️" if st.session_state.theme == "dark" else "🌙",
-        key="theme_toggle",
-        help="Switch between dark and light mode",
-    ):
-        st.session_state.theme = "light" if st.session_state.theme == "dark" else "dark"
-        st.rerun()
-    st.markdown("</div>", unsafe_allow_html=True)
+    for column, (key, label, target) in zip(nav[1:4], NAV_ITEMS):
+        with column:
+            if st.button(label, key=key, width="stretch"):
+                st.switch_page(target)
 
-st.divider()
+    with nav[4]:
+        if st.button(
+            "☀️" if st.session_state.theme == "dark" else "🌙",
+            key="theme_toggle",
+            help="Switch between dark and light mode",
+        ):
+            st.session_state.theme = "light" if st.session_state.theme == "dark" else "dark"
+            st.rerun()
+
 page.run()
