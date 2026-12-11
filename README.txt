@@ -1,6 +1,6 @@
-WATT'S THE FORECAST? — CENTRALIZED STYLING REFACTOR
+WATT'S THE FORECAST? 
 
-Replace your project files with this structure:
+New structure:
 - app.py
 - styles.py (new)
 - utils.py
@@ -8,7 +8,4 @@ Replace your project files with this structure:
 - pages/calculate.py
 - pages/about.py
 
-Keep your existing appliance_energy_model.joblib and requirements.txt in the project root.
-The model file was not included in the uploaded source files, so it is intentionally not in this package.
-
-Run locally with: streamlit run app.py
+Run locally with: streamlit run app.py or the link I sent
