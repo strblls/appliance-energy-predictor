@@ -18,7 +18,7 @@ st.caption(
 
 with st.container(border=True, key="card_overview"):
 
-    st.subheader("💡 Project overview")
+    st.subheader("PROJECT OVERVIEW")
 
     st.write(
         """
@@ -70,7 +70,7 @@ with model_col:
 
     with st.container(border=True, key="card_model", height="stretch"):
 
-        st.subheader("🤖 Model: Linear Regression")
+        st.subheader("Model: Linear Regression")
 
         st.write(
             """
@@ -99,7 +99,7 @@ with model_col:
 
 with st.container(border=True, key="card_performance"):
 
-    st.subheader("📈 Performance on the test set")
+    st.subheader("PERFORMANCE on the TEST SET")
 
     score_col, explain_col = st.columns([1, 1.2], gap="large")
 
@@ -140,7 +140,7 @@ with data_col:
 
     with st.container(border=True, key="card_dataset", height="stretch"):
 
-        st.subheader("📊 Dataset")
+        st.subheader("DATASET")
 
         st.write(
             """
@@ -176,7 +176,7 @@ with limits_col:
 
     with st.container(border=True, key="card_limits", height="stretch"):
 
-        st.subheader("⚠️ Limitations")
+        st.subheader("LIMITATIONS")
 
         st.write(
             """
